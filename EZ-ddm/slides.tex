@@ -1,0 +1,1689 @@
+% We can use some slides from my defense here
+
+\documentclass[aspectratio=169]{beamer}
+
+\input{defense/adri-custom.tex}
+
+% Red color scheme for CSUN
+\definecolor{csunred}{RGB}{153,0,0}  % Main red
+\definecolor{csunlightred}{RGB}{255,204,204}  % Light red background
+\definecolor{csunmediumred}{RGB}{204,51,51}  % Medium red
+
+% Data color (from R script: rgb(50, 50, 150))
+\definecolor{datacolor}{RGB}{50,50,150}  % Blue data points color
+
+% Slide: observable vs parameters (high contrast on light gray canvas)
+\definecolor{modeldatax}{RGB}{45, 125, 200}      % lighter, vivid blue for $x$
+\definecolor{modelparampurple}{RGB}{185, 55, 100}    % wine-violet (red-leaning) for $\Theta$
+
+\setbeamercolor{structure}{fg=csunred}
+\setbeamercolor{title}{fg=csunred}
+\setbeamercolor{frametitle}{fg=csunred}
+\setbeamercolor{background canvas}{bg=lightgray}
+\setbeamercolor{normal text}{fg=darkgray}
+
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing,decorations.pathreplacing}
+
+% listings: keyword classes use brackets; define style in braces so optional args are not truncated
+\lstdefinestyle{jagsmodel}{%
+  basicstyle=\ttfamily\footnotesize,
+  frame=single,
+  framerule=0.5pt,
+  columns=fullflexible,
+  keepspaces=true,
+  morekeywords=[2]{dnorm},
+  keywordstyle=[2]{\color{modeldatax}},
+  morekeywords=[3]{dgamma},
+  keywordstyle=[3]{\color{modelparampurple}},
+  morekeywords=[4]{dcddm},
+  keywordstyle=[4]{\color{csunred}},
+}
+
+\begin{document}
+
+% Slide 1 - Title
+\begin{frame}
+\begin{tikzpicture}[remember picture,overlay]
+    \fill[csunred] (current page.south west) rectangle (current page.north east);
+    \node[text=white,font=\Huge\bfseries,text width=0.85\paperwidth,align=center] at (current page.center) {
+        \huge Cognitive Psychometrics\\
+        \vspace{0.2cm}
+        \Large with models of choice and response time\\      
+        \vspace{0.5cm}
+        \normalsize Adriana Felisa Chávez De la Peña  
+    };
+\end{tikzpicture}
+\end{frame}
+
+% ============================================================================
+% Overview Slide
+% ============================================================================
+\begin{frame}{Overview}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{General framework} \textit{(Chapter 1)}
+
+\vspace{0.5cm}
+\begin{enumerate}
+    \item Cognitive Models
+    \vspace{0.5cm}
+    \item Cognitive Psychometrics
+    \vspace{0.5cm}
+    \item Bayesian Methods in Cognitive Science    
+    \vspace{0.5cm}
+    \item Models of choice and response time
+\end{enumerate}
+
+\column{0.48\textwidth}
+\only<2->{%
+\textbf{My research} \textit{(Chapters 2 to 5)}
+
+\vspace{0.3cm}
+\begin{itemize}
+    \item \textbf{`EZ' Drift Diffusion Model}
+    \begin{enumerate}
+        \item \textit{Chapter 2} $\rightarrow$ Right Hierarchical Bayesian implementation
+        \item \textit{Chapter 3} $\rightarrow$ Robust implementation
+    \end{enumerate}    
+    \item \textbf{Circular Drift Diffusion Model}
+    \begin{enumerate}
+        \item \textit{Chapter 4} $\rightarrow$ Custom JAGS module for Bayesian implementation
+        \item \textit{Chapter 5} $\rightarrow$ Implementing simulation algorithms
+    \end{enumerate}
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Future directions} \textit{(Chapter 6)}
+}
+\end{columns}
+\end{frame}
+
+
+
+% ============================================================================
+% Overview Slide
+% ============================================================================
+\begin{frame}{Overview}
+    \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{General framework} \textit{(Chapter 1)}
+    
+    \vspace{0.5cm}
+    \begin{enumerate}
+        \item Cognitive Models
+        \vspace{0.5cm}
+        \item Cognitive Psychometrics
+        \vspace{0.5cm}
+        \item Bayesian Methods in Cognitive Science    
+        \vspace{0.5cm}
+        \item Models of choice and response time
+    \end{enumerate}
+    
+    \column{0.48\textwidth}    
+    \textbf{My research} \textit{(Chapters 2 to 5)}
+    
+    \vspace{0.2cm}
+    \begin{tcolorbox}[
+        width=\linewidth,
+        colback=lightgold,
+        colframe=maingold!55,
+        boxrule=0.6pt,
+        arc=2pt,
+        left=6pt,
+        right=6pt,
+        top=4pt,
+        bottom=4pt,
+        boxsep=0pt,
+    ]
+    \begin{itemize}
+        \item \textbf{`EZ' Drift Diffusion Model}
+        \begin{enumerate}
+            \item \textit{Chapter 2} $\rightarrow$ Right Hierarchical Bayesian implementation
+            \item \textit{Chapter 3} $\rightarrow$ Robust implementation
+        \end{enumerate}
+    \end{itemize}
+    \end{tcolorbox}
+    \begin{itemize}
+        \item \textbf{Circular Drift Diffusion Model}
+        \begin{enumerate}
+            \item \textit{Chapter 4} $\rightarrow$ Custom JAGS module for Bayesian implementation
+            \item \textit{Chapter 5} $\rightarrow$ Implementing simulation algorithms
+        \end{enumerate}
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Future directions} \textit{(Chapter 6)}
+    \end{columns}
+\end{frame}
+
+
+%\begin{frame}{Parameter estimation and inference}
+%    \large
+%    \begin{itemize}
+%        \item \textbf{Estimation:} What parameter values best match the data?
+%        \item[]
+%        \item \textbf{Inference:} What do those parameter values tell us about the underlying process?
+%    \end{itemize}
+
+%\end{frame}
+
+% ============================================================================
+% Cognitive Psychometrics Section
+% ============================================================================
+\begin{frame}[c]
+    \centering
+    \vspace{1cm}
+    {\Huge\bfseries Cognitive Psychometrics}
+\end{frame}
+
+\begin{frame}{Cognitive Psychometrics}
+
+    A discipline that advocates for the \textbf{use of cognitive models as psychological measurement tools}.\\
+    \vspace{0.45cm}
+    \begin{center}
+    \begin{tikzpicture}[
+        font=\small,
+        cpm box/.style={
+            draw=csunred!55,
+            line width=0.6pt,
+            rounded corners=3pt,
+            align=left,
+            inner sep=8pt,
+            fill=white,
+            text width=0.25\textwidth,
+        },
+        cpm title/.style={
+            font=\footnotesize\bfseries,
+            text=csunred,
+            anchor=south,
+        },
+        cpm arrow/.style={
+            -{Stealth[length=5mm, width=4.5mm, inset=0.5mm]},
+            line width=3.5pt,
+            draw=csunred!70,
+        },
+    ]
+        \node[cpm box] (cpmFrom) {%
+            \textbf{Formal account} of the data-generating process.%
+        };
+        \node[cpm box, anchor=west] (cpmMid) at ($(cpmFrom.east)+(1.05cm,0)$) {%
+            Model parameters have psychological meaning.%
+        };
+        \node[cpm box, anchor=west] (cpmTo) at ($(cpmMid.east)+(1.05cm,0)$) {%
+            \textbf{Decompose variability} in model parameter values.%
+        };
+        \path (cpmFrom.north) node[cpm title, above=7pt] {Cognitive model};
+        \path (cpmTo.north) node[cpm title, above=7pt] {Psychometric model};
+        \draw[cpm arrow] (cpmFrom.east) -- (cpmMid.west);
+        \draw[cpm arrow] (cpmMid.east) -- (cpmTo.west);
+    \end{tikzpicture}
+    \end{center}
+%    Implement the cognitive models within a \textbf{psychometric lens}
+\end{frame}
+
+\begin{frame}{Traditional approach}
+    We fit cognitive models to obtain \textbf{individual-level parameter estimates}.
+    
+    \vspace{0.5cm}
+    \begin{enumerate}
+        \item<2-> \textbf{Group-level differences:} Individual parameters are \textbf{aggregated} by group.
+        \item[]
+        \item<2-> \textbf{Individual differences:} Described in terms of the \textbf{variability} in the estimates observed.
+    \end{enumerate}
+    
+    \vspace{0.5cm}
+    \visible<2->{%
+    This implies a \textcolor{csunred}{\textbf{multi-step approach}} that treats parameter estimates as fixed data.
+    \begin{itemize}
+        \item Neglects the uncertainty associated with parameter estimation.        
+    \end{itemize}
+
+    }
+\end{frame}
+
+% ============================================================================
+% Bayesian Methods Section
+% ============================================================================
+\begin{frame}[c]
+\centering
+\vspace{1cm}
+{\Huge\bfseries Bayesian methods\\[0.3cm] in Cognitive Science}
+\end{frame}
+
+
+\begin{frame}{Bayes' Theorem}
+
+\centering
+\vspace{0.5cm}
+\[
+\Huge P(A \mid B) = \frac{P(B \mid A) \times P(A)}{P(B)}
+\]
+\vspace{0.8cm}
+
+A principled framework for \textbf{updating our beliefs about an event being true given some evidence}.
+\end{frame}
+
+\begin{frame}{Bayes' Theorem}
+\centering
+\[
+\Huge \textcolor{mainviolet}{P(A \mid B)} = \frac{\textcolor{maingreen}{P(B \mid A)} \times \textcolor{mediumblue}{P(A)}}{\textcolor{mainorange}{P(B)}}
+\]
+
+\begin{itemize}
+    \item[$\bullet$] $\large \textcolor{mediumblue}{P(A)}$: The \textbf{prior probability} of event $A$.
+    \item[$\bullet$] $\large \textcolor{maingreen}{P(B \mid A)}$: The \textbf{likelihood} of observing evidence $B$ given event $A$.
+    \item[$\bullet$] $\large \textcolor{mainorange}{P(B)}$: The \textbf{marginal likelihood} of the evidence $B$.
+    \item[$\bullet$] $\large \textcolor{mainviolet}{P(A \mid B)}$: The \textbf{posterior probability} of event $A$ given evidence $B$.
+\end{itemize}
+
+\end{frame}
+
+%\begin{frame}{Three Main Applications to Cognitive Science}
+%\textbf{1) ``Bayes in the Mind''}\\
+
+%\begin{itemize}
+%    \item[] Applications: 
+%\begin{itemize}
+%        \item Optimal cue integration        
+%        \item Probabilistic inference
+%        \item Causal reasoning        
+%    \end{itemize}
+%\end{itemize}
+%\end{frame}
+
+%\begin{frame}{Three Main Applications to Cognitive Science}
+%\textbf{2) Bayesian Data Analysis}
+
+%\vspace{0.2cm}
+%\[
+%\Large P(H_0 \mid \text{Data}) = \frac{P(\text{Data} \mid H_0) \times P(H_0)}{P(\text{Data})}
+%\]
+
+%\vspace{0.2cm}
+%\begin{itemize}
+%    \item $P(H_0)$: The prior probability of the null hypothesis.
+%    \item $P(\text{Data} \mid H_0)$: The likelihood of the data under the null hypothesis.
+%    \item $P(H_0 \mid \text{Data})$: The posterior probability of the null hypothesis given the data.
+%\end{itemize}
+
+%\vspace{0.3cm}
+%\visible<2->{%
+%Since hypotheses are expressed in terms of parameter values (e.g., $\theta = 0$), we can rewrite the equation as:
+%\[
+%\[
+%\Large P(\theta \mid \text{Data}) \propto P(\text{Data} \mid \theta) \times P(\theta)
+%\] 
+%\]
+%}
+
+%\end{frame}
+
+\begin{frame}{Bayesian Cognitive Modeling}
+
+    \[
+    \large \textcolor{mainviolet}{P(\theta \mid \text{Data})} = \frac{\textcolor{maingreen}{P(\text{Data} \mid \theta)} \times \textcolor{mediumblue}{P(\theta)}}{\textcolor{mainorange}{P(\text{Data})}}
+    \]
+    
+    \begin{itemize}
+        \item[]         
+        \item[] 
+        \item[] 
+    \end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{Bayesian Cognitive Modeling}
+
+\[
+    \large \textcolor{mainviolet}{P(\theta \mid \text{Data})} \propto \textcolor{maingreen}{P(\text{Data} \mid \theta)} \times \textcolor{mediumblue}{P(\theta)}
+    \]
+
+\vspace{0.5cm}
+
+\pause
+\begin{itemize}    
+    \item The likelihood function $\textcolor{maingreen}{P(\text{Data} \mid \theta)}$ is provided by the model.    
+    \item[]
+    \item We choose \textbf{prior distributions} for all model parameters $\textcolor{mediumblue}{P(\theta)}$.
+\end{itemize}
+
+%\pause
+%\begin{figure}
+%    \includegraphics[width=\textwidth]{defense/figures/01_bayes4.png}
+%\end{figure}
+%\begin{itemize}
+ %   \item<3-> \textcolor{csunred}{Add hierarchical structures} that allow us to capture variability across individuals, conditions, and interventions.
+%\end{itemize}    
+\end{frame}
+
+
+\begin{frame}{Why use Bayesian inference?}
+    %\vspace{0.5cm}
+    \textbf{1. Quantify uncertainty through probability distributions}
+    
+    \begin{itemize}        
+        \item Allows for \textbf{probability statements} about parameters 
+        \item[] (e.g., ``95\% probability that $\theta$ is between 0.3 and 0.5'')
+    \end{itemize}
+    
+    \pause
+    \vspace{0.5cm}
+    \textbf{2. Model Comparison}    
+    \begin{itemize}
+        \item Quantifies how much more strongly the data support one model over another
+        \item[] (e.g., ``The data are 5 times more likely under Model A than under Model B'')
+    \end{itemize}
+    
+    \pause
+    \vspace{0.5cm}
+    \textbf{3. Build hierarchical structures}    
+    \begin{itemize}
+        \item Individual parameter values are assumed to be sampled from parent distributions        
+    \end{itemize}
+\end{frame}
+   
+\begin{frame}[plain]
+    \centering
+    \hspace*{-1cm}\includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio,trim=0 0 0 50pt,clip]{defense/figures/hierarchical_model_figure.png}
+\end{frame}
+
+\begin{frame}{Cognitive Psychometrics benefits from hierarchical Bayesian modeling}
+\begin{itemize}        
+    \item Hierarchical Bayesian structures allow us to capture \textbf{variability across levels of interest} (e.g., individual differences, interventions, subpopulations, etc.).
+    \item[]
+    \item[]
+    \item Hierarchical structures can be extended to incorporate \textbf{regression structures} to explain the observed variability as a function of covariates of interest (e.g., age, levels of cognitive impairment, test scores, etc.).
+    %\item[]
+    %\item<4-> This approach fits nicely with the Explanatory Item Response Model framework.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{My work}
+    \textcolor{csunred}{\textbf{Goal:}} Contribute to the field of cognitive psychometrics.\\    
+    \vspace{2cm}
+    \pause
+    \textcolor{csunred}{\textbf{How?}} By \textbf{developing methods and tools} that facilitate the implementation of cognitive models within a hierarchical Bayesian framework.\\
+\end{frame}
+
+%\begin{frame}{Explanatory cognitive process models}
+%\centering
+%\begin{tikzpicture}[
+  %>=Latex,
+%  node distance=1.25cm,
+%  latent/.style={circle,draw,minimum size=12mm,inner sep=0pt,dashed,thick},
+%  observed/.style={circle,draw,minimum size=12mm,inner sep=0pt,thick},
+%  lab/.style={font=\normalsize},
+%  line/.style={thick},
+%  warr/.style={thick,decorate,decoration={snake,amplitude=2mm,segment length=6mm}}
+% ]
+
+% left chain
+% \node[latent] (Ynode) {$Y_{pi}$};
+% \node[latent, right=of Ynode] (PiNode) {$\pi_{pi}$};
+% \node[latent, right=of PiNode] (EtaNode) {$\eta_{pi}$};
+
+% % regression parameters closer to \eta_{pi}
+% \node[observed, right=1.5cm of EtaNode, yshift=10mm] (BetaNode) {%
+% $\beta_i$%
+% };
+% \node[latent,   right=1.5cm of EtaNode, yshift=-10mm] (ThetaNode) {$\theta_p$};
+% \onslide<2>{
+% \node[latent, right=0cm of ThetaNode, yshift=-10mm,minimum size=5mm,color=csunred] (SigmaNode) {$\sigma$};
+% \draw[line,->,color=csunred] (SigmaNode) -- (ThetaNode);
+% }
+
+% covariate nodes aligned with their parameters
+% \node[observed, right=1cm of BetaNode] (XNode) {$X_{ik}$};
+% \node[observed, right=1cm of ThetaNode] (ZNode) {$Z_{pj}$};
+
+% labels above the chain and components
+% \onslide<1>{\node[lab, above=4mm of Ynode, xshift=0mm, align=center] {distribution};
+% \node[lab, above=7mm of BetaNode, xshift=12mm, align=center] {linear component};}
+% \onslide<2>{\node[lab, above=4mm of Ynode, xshift=0mm, align=center] {\color{csunred}cognitive\\\color{csunred}model};
+% \node[lab, above=7mm of BetaNode, xshift=12mm, align=center] {\color{csunred}hierarchical component};}
+
+% \node[lab, above=0mm of XNode, xshift=0mm, align=center] {\scriptsize{(predictors)}};
+% \node[lab, above=4mm of EtaNode, xshift=0mm, align=center] {linearized\\parameter};
+% \node[lab, above=4mm of PiNode, xshift=0mm, align=center] {``natural''\\parameter};
+% \node[lab, right=1.85mm of PiNode, yshift=-3.5mm, align=center] {\scriptsize{link}};
+% \node[lab, right=-1mm of PiNode, yshift=-6.5mm, align=center] {\scriptsize{function}};
+% \node[lab, right=1mm of XNode, align=center] {\scriptsize{(item side)}};
+% \node[lab, right=1mm of ZNode, align=center] {\scriptsize{(person side)}};
+
+% edges
+% \draw[warr] (Ynode) -- (PiNode);
+% \draw[line] (PiNode) -- (EtaNode);
+
+% \draw[line,->] (BetaNode)  -- (EtaNode);
+% \draw[line,->] (ThetaNode) -- (EtaNode);
+
+% \draw[line] (BetaNode)  -- (XNode);
+% \draw[line] (ThetaNode) -- (ZNode);
+
+% \end{tikzpicture}
+%\end{frame}
+
+
+
+% ============================================================================
+% Models of Choice and Response Time Section
+% ============================================================================
+\begin{frame}[c]
+    \centering
+    \vspace{1cm}
+    {\Huge\bfseries Models of Choice and Response Time}
+\end{frame}
+
+\begin{frame}{Evidence Accumulation models}
+\vspace{0.5cm}
+
+A family of models that describe \textbf{decision-making} as the result of a stochastic sequential sampling process.
+
+\vspace{0.8cm}
+\pause
+There's always two decisions:
+
+\begin{itemize}
+    \item 1) What to respond (\textbf{Choice})
+    \item 2) When to respond (\textbf{Response Time})
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The Drift Diffusion Model (DDM)}
+\centering
+%\vspace{0.3cm}
+\hspace*{-1cm}\includegraphics[width=0.9\paperwidth,keepaspectratio, trim=0 80pt 0 50pt,clip]{defense/figures/ezdiff.png}
+\vspace{0.1cm}
+%\centering
+%\begin{tabular*}{0.92\textwidth}{@{\extracolsep{\fill}}lll@{}} \hline
+%\Parameter & Process role & Interpretation  \\
+%\hline
+%\Drift rate $\nu$ & Evidence accumulation rate & ``Ability'' \\
+%\Boundary separation $\alpha$ &  Speed-accuracy trade-off & ``Caution'' \\
+%\Nondecision time $\tau$ & \multicolumn{2}{l}{Perceptual encoding and motor execution time} \\
+%\hline
+%\end{tabular*}
+\end{frame}
+
+% Slide 1 - Title
+\begin{frame}
+    \begin{tikzpicture}[remember picture,overlay]
+        \fill[csunred] (current page.south west) rectangle (current page.north east);
+        \node[text=white,font=\Huge\bfseries,text width=0.85\paperwidth,align=center] at (current page.center) {
+            \huge The EZ-Diffusion Model\\
+            \vspace{0.2cm}
+            \Large (Chapters 2 and 3)\\                  
+        };
+    \end{tikzpicture}
+\end{frame}
+
+
+
+\begin{frame}{EZ-DDM (Wagenmakers et al., 2007)}
+    \begin{columns}[T]
+    \column{0.48\textwidth}
+    \vspace{-1cm}
+    \textbf{Forward EZ equations}\\
+    \vspace{0.7cm}
+    Let $q = \exp\left(-\textcolor{modelparampurple}{\alpha}\,\textcolor{modelparampurple}{\nu}\right)$.
+    \begin{align}
+    \mathbb{E}[\text{Choice}] &= \frac{1}{q + 1}\nonumber\\
+    \mathbb{E}[\text{RT}] &= \textcolor{modelparampurple}{\tau}
+            + \left(\frac{\textcolor{modelparampurple}{\alpha}}{2\textcolor{modelparampurple}{\nu}}\right)
+            \left(\frac{{q} - 1}{{q} + 1}\right)\nonumber\\
+    \mathbb{V}[\text{RT}] &= \left(\frac{\textcolor{modelparampurple}{\alpha}}{2\textcolor{modelparampurple}{\nu}^{3}}\right)
+            \left\{\frac{1 - 2\textcolor{modelparampurple}{\alpha}\,\textcolor{modelparampurple}{\nu}\,q - q^{2}}{\left(q + 1\right)^{2}}\right\}\nonumber
+    \end{align}
+    
+    \column{0.48\textwidth}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{EZ-DDM (Wagenmakers et al., 2007)}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Forward EZ equations}\\
+\vspace{0.7cm}
+Let $q = \exp\left(-\textcolor{modelparampurple}{\alpha}\,\textcolor{modelparampurple}{\nu}\right)$.
+\begin{align}
+\textcolor{modeldatax}{\tilde{R}} &= \frac{1}{q + 1}\nonumber\\
+\textcolor{modeldatax}{\tilde{M}} &= \textcolor{modelparampurple}{\tau}
+        + \left(\frac{\textcolor{modelparampurple}{\alpha}}{2\textcolor{modelparampurple}{\nu}}\right)
+        \left(\frac{{q} - 1}{{q} + 1}\right)\nonumber\\
+\textcolor{modeldatax}{\tilde{V}} &= \left(\frac{\textcolor{modelparampurple}{\alpha}}{2\textcolor{modelparampurple}{\nu}^{3}}\right)
+        \left\{\frac{1 - 2\textcolor{modelparampurple}{\alpha}\,\textcolor{modelparampurple}{\nu}\,q - q^{2}}{\left(q + 1\right)^{2}}\right\}\nonumber
+\end{align}
+
+\column{0.48\textwidth}
+\pause
+\textbf{Inverse EZ equations:}\\
+\vspace{0.3cm}
+Let $L = \log\left(\dfrac{\textcolor{modeldatax}{\dot{R}}}{1-\textcolor{modeldatax}{\dot{R}}}\right)$
+\begin{align}
+\textcolor{modelparampurple}{\hat{\nu}}
+        &= \mbox{sign}\left(\textcolor{modeldatax}{\dot{R}} - \frac{1}{2}\right) \times \cdots \nonumber\\
+        &\cdots\sqrt[4]{\frac{L\left(\textcolor{modeldatax}{\dot{R}}^{2} L - \textcolor{modeldatax}{\dot{R}}\, L + \textcolor{modeldatax}{\dot{R}} - \frac{1}{2}\right)}{\textcolor{modeldatax}{\dot{V}}}}\nonumber\\
+\textcolor{modelparampurple}{\hat{\alpha}} &= \frac{L}{\textcolor{modelparampurple}{\hat{\nu}}}\nonumber\\
+\textcolor{modelparampurple}{\hat{\tau}} &= \textcolor{modeldatax}{\dot{M}}
+        - \left(\frac{\textcolor{modelparampurple}{\hat{\alpha}}}{2\textcolor{modelparampurple}{\hat{\nu}}}\right)
+        \left[\frac{1-\exp(-\textcolor{modelparampurple}{\hat{\nu}}\,\textcolor{modelparampurple}{\hat{\alpha}})}{1+\exp(-\textcolor{modelparampurple}{\hat{\nu}}\,\textcolor{modelparampurple}{\hat{\alpha}})}\right]\nonumber
+\end{align}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% Hyper-efficient Model Section
+% ============================================================================
+\begin{frame}[c]
+    \centering
+    \textcolor{csunred!45}{\rule{8.5cm}{0.55pt}}\\[0.8cm]    
+    {\Huge\bfseries \textcolor{csunred!85}{An EZ Bayesian hierarchical drift diffusion model for response time and accuracy}}\\
+    \vspace{1cm}
+    {\huge \textit{Chapter 2}}\\
+    \textcolor{csunred!45}{\rule{4.5cm}{0.55pt}}\\[0.8cm]
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=south east, font=\footnotesize, align=right, inner sep=0]
+            at ($(current page.south east)+(-0.5cm,0.4cm)$)
+            {(Published in Psychonomic Bulletin \& Review in 2025)};
+    \end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}{Bayesian implementation of the EZ-DDM}
+\begin{itemize}
+    \item The EZ-DDM provides deterministic estimators $\hat\nu$, $\hat\alpha$, $\hat\tau$.
+    \vspace{0.8cm}
+    \item[] \textbf{Can we build a Bayesian implementation?}
+    \item We need to find \textit{probabilistic estimators} and \textit{a distribution over data} that is conditional on the model parameters.
+    \vspace{0.8cm}
+    \item[] \textbf{Solution:}
+    \item Use the \textit{sampling distributions of the summary statistics} in the EZDDM to build a proxy model
+    %\vspace{0.3cm}
+    %\item The proxy model allows for hierarchical Bayesian extensions.
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{Sampling distributions for the EZ summary statistics}
+
+    \begin{columns}[T]
+    \column{0.48\textwidth}
+    \vspace{0.5cm}
+    \textbf{Accuracy:}
+
+    \[
+    \dot{T} \sim \text{Binomial}\left(\textcolor{modeldatax}{\tilde{R}},N\right)
+    \]
+
+    \vspace{0.6cm}
+
+    \textbf{Mean RT ($\dot{M}$):}
+
+    \[
+    \dot{M} \sim \text{Normal}\left(\textcolor{modeldatax}{\tilde{M}},\frac{\textcolor{modeldatax}{\tilde{V}}}{N}\right)
+    \]
+
+    \column{0.48\textwidth}
+    \textbf{Variance of all RTs ($\dot{V}$)}
+
+    \begin{align}
+    (N-1)\frac{\dot{V}}{\textcolor{modeldatax}{\tilde{V}}} &\sim \text{Chi-squared}\left(N-1\right)\nonumber\\
+    (N-1)\frac{\dot{V}}{\textcolor{modeldatax}{\tilde{V}}} &\sim \text{Gamma}\left(\frac{N-1}{2},2\right)\nonumber\\
+    \dot{V} &\sim \text{Gamma}\left(\frac{N-1}{2}, \frac{2\textcolor{modeldatax}{\tilde{V}}}{N-1}\right)\nonumber
+    \end{align}
+
+    As $N$ becomes sufficiently large:
+    \[
+    \dot{V} \sim \text{Normal}\left(\textcolor{modeldatax}{\tilde{V}}, \frac{2\textcolor{modeldatax}{\tilde{V}}^2}{N-1}\right)
+    \]
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Sampling distributions for the EZ summary statistics}
+
+    \begin{columns}[T]
+    \column{0.48\textwidth}
+    \vspace{0.5cm}
+    \textbf{Accuracy:}
+
+    \begin{tcolorbox}[
+        width=\linewidth,
+        colback=lightgold,
+        colframe=maingold!55,
+        boxrule=0.6pt,
+        arc=2pt,
+        left=4pt,
+        right=4pt,
+        top=4pt,
+        bottom=4pt,
+        boxsep=0pt,
+    ]
+    \[
+    \textcolor{mainorange}{\dot{T}} \sim \text{Binomial}\left(\textcolor{modeldatax}{\tilde{R}},N\right)
+    \]
+    \end{tcolorbox}
+
+    \vspace{0.6cm}
+
+    \textbf{Mean RT ($\dot{M}$):}
+
+    \begin{tcolorbox}[
+        width=\linewidth,
+        colback=lightgold,
+        colframe=maingold!55,
+        boxrule=0.6pt,
+        arc=2pt,
+        left=4pt,
+        right=4pt,
+        top=4pt,
+        bottom=4pt,
+        boxsep=0pt,
+    ]
+    \[
+    \textcolor{mainorange}{\dot{M}} \sim \text{Normal}\left(\textcolor{modeldatax}{\tilde{M}},\frac{\textcolor{modeldatax}{\tilde{V}}}{N}\right)
+    \]
+    \end{tcolorbox}
+
+    \column{0.48\textwidth}
+    \textbf{Variance of all RTs ($\dot{V}$)}
+
+    \begin{align}
+    (N-1)\frac{\dot{V}}{\tilde{V}} &\sim \text{Chi-squared}\left(N-1\right)\nonumber\\
+    (N-1)\frac{\dot{V}}{\tilde{V}} &\sim \text{Gamma}\left(\frac{N-1}{2},2\right)\nonumber\\
+    \dot{V} &\sim \text{Gamma}\left(\frac{N-1}{2}, \frac{2\tilde{V}}{N-1}\right)\nonumber
+    \end{align}
+
+    As $N$ becomes sufficiently large:
+    \begin{tcolorbox}[
+        width=\linewidth,
+        colback=lightgold,
+        colframe=maingold!55,
+        boxrule=0.6pt,
+        arc=2pt,
+        left=4pt,
+        right=4pt,
+        top=4pt,
+        bottom=4pt,
+        boxsep=0pt,
+    ]
+    \[
+    \textcolor{mainorange}{\dot{V}} \sim \text{Normal}\left(\textcolor{modeldatax}{\tilde{V}}, \frac{2\textcolor{modeldatax}{\tilde{V}}^2}{N-1}\right)
+    \]
+    \end{tcolorbox}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{The proxy model}
+%\vspace{0.5cm}
+    \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{tcolorbox}[
+        width=\linewidth,
+        colback=lightgold,
+        colframe=maingold!55,
+        boxrule=0.6pt,
+        arc=2pt,
+        left=4pt,
+        right=4pt,
+        top=4pt,
+        bottom=4pt,
+        boxsep=0pt,
+    ]
+    \[
+    \textcolor{mainorange}{\dot{T}} \sim \text{Binomial}\left(\textcolor{modeldatax}{\tilde{R}},N\right)
+    \]
+
+    \vspace{0.5cm}
+
+    \[
+    \textcolor{mainorange}{\dot{M}} \sim \text{Normal}\left(\textcolor{modeldatax}{\tilde{M}},\frac{\textcolor{modeldatax}{\tilde{V}}}{N}\right)
+    \]
+
+    \vspace{0.5cm}
+
+    \[
+    \textcolor{mainorange}{\dot{V}} \sim \text{Normal}\left(\textcolor{modeldatax}{\tilde{V}}, \frac{2\textcolor{modeldatax}{\tilde{V}}^2}{N-1}\right)
+    \]
+    \end{tcolorbox}    
+    \column{0.48\textwidth}
+    Connect to model parameters via EZ-DDM equations:
+    \[
+    \textcolor{modeldatax}{\tilde{R}} = \frac{1}{q + 1}
+    \]
+
+    \vspace{0.5cm}
+
+    \[
+    \textcolor{modeldatax}{\tilde{M}} = \textcolor{modelparampurple}{\tau} + \left(\frac{\textcolor{modelparampurple}{\alpha}}{2 \textcolor{modelparampurple}{\nu}}\right)
+            \left(\frac{{q} - 1}{{q} + 1}\right)
+    \]
+
+    \vspace{0.5cm}
+
+    \[
+    \textcolor{modeldatax}{\tilde{V}} = \left(\frac{\textcolor{modelparampurple}{\alpha}}{2\textcolor{modelparampurple}{\nu}^3}\right)
+            \left\{\frac{1-2\textcolor{modelparampurple}{\alpha}\textcolor{modelparampurple}{\nu}{q} - {q}^2}{\left({q} + 1\right)^2}\right\}
+    \]
+    \end{columns}
+    \vspace{1.2cm}
+    \centering
+    \pause
+    \large{The proxy model allows for \textcolor{csunred}{\textbf{hierarchical Bayesian extensions}}!}
+\end{frame}
+
+% ============================================================================
+% Applied Example Section
+% ============================================================================
+%\begin{frame}{Applied example (Data by Ratcliff \& Rouder, 1998)}
+
+%\vspace{0.5cm}
+%\textbf{Task:} Is the overall brightness ``high'' or ``low''?
+
+%\pause
+%\vspace{0.5cm}
+%\textbf{Design:} There are 66 cells in the design following a \textbf{two-factor design}:
+
+%\begin{itemize}
+%    \item \textbf{Accuracy vs Speed instructions}: Conditions 1--33 had an accuracy instruction, 34--66 a speed instruction.
+%    \item \textbf{More black vs More white pixels}: Conditions 1--16 and 34--49 had more black pixels; conditions 18--33 and 51--66 had more white, and conditions 17 and 50 were ambiguous and will not be used here because they can't provide accuracy measures.
+%\end{itemize}
+%\end{frame}
+
+\begin{frame}{Applied example (Data by Ratcliff \& Rouder, 1998)}
+    \textbf{Task:} Is the overall brightness ``high'' or ``low''?\\
+    \pause
+    \begin{columns}[T]
+    \column{0.35\textwidth}
+    \vspace{1.5cm}
+    \textbf{Design:} 2 factor design\\
+    \vspace{0.5cm}
+    \begin{itemize}
+        \item \textbf{Factor 1}: \textcolor{maingold}{Instruction.}
+        \item[]
+        \item \textbf{Factor 2}: \textcolor{darkgray}{B/W pixels.}
+    \end{itemize}
+
+    \column{0.63\textwidth}
+    \begin{tikzpicture}[
+      every node/.style={font=\small},
+      headerAcc/.style={draw=maingold, line width=0.7pt, rounded corners=4pt, fill=lightgold, minimum width=2.8cm, minimum height=0.7cm, align=center},
+      headerSpd/.style={draw=maingold, line width=0.7pt, rounded corners=4pt, fill=mediumgold!35, minimum width=2.8cm, minimum height=0.7cm, align=center},
+      cellAcc/.style={draw=maingold!65, rounded corners=4pt, fill=lightgold!85, minimum width=2.8cm, minimum height=1.1cm, align=center},
+      cellSpd/.style={draw=maingold!65, rounded corners=4pt, fill=mediumgold!22, minimum width=2.8cm, minimum height=1.1cm, align=center},
+      rowBlack/.style={draw=gray!65, rounded corners=4pt, fill=gray!42, minimum width=2.4cm, minimum height=1.1cm, align=center},
+      rowWhite/.style={draw=gray!30, rounded corners=4pt, fill=gray!10, minimum width=2.4cm, minimum height=1.1cm, align=center},
+      ambghost/.style={draw=gray!45, dotted, line width=0.55pt, rounded corners=4pt, fill=none, align=center, text=darkgray},
+      rowAmb/.style={ambghost, minimum width=2.4cm, minimum height=1.1cm},
+      exclAmb/.style={ambghost, minimum width=2.8cm, minimum height=1.1cm},
+    ]
+
+    % Column headers (instruction: gold palette)
+    \node[headerAcc] (acc) at (3.2, 0) {\textbf{Accuracy}};
+    \node[headerSpd] (spd) at (6.4, 0) {\textbf{Speed}};
+    \node[font=\scriptsize\itshape, text=maingold] at (4.8, 0.6) {Instruction};
+
+    % Row labels (pixel type: gray shades)
+    \node[rowBlack] (black) at (0, -1.2) {More black\\pixels};
+    \node[rowWhite] (white) at (0, -2.6) {More white\\pixels};
+    \node[rowAmb]   (amb)   at (0, -4.0) {Ambiguous\\(excluded)};
+    \node[font=\scriptsize\itshape, text=darkgray] at (0, -0.45) {Pixel type};
+
+    % Cells: accuracy column
+    \node[cellAcc] at (3.2, -1.2) {\textbf{Conds.\ 1--16}\\{\scriptsize 16 cells}};
+    \node[cellAcc] at (3.2, -2.6) {\textbf{Conds.\ 18--33}\\{\scriptsize 16 cells}};
+    \node[exclAmb] at (3.2, -4.0) {\textbf{Cond.\ 17}\\{\scriptsize no accuracy measure}};
+
+    % Cells: speed column
+    \node[cellSpd] at (6.4, -1.2) {\textbf{Conds.\ 34--49}\\{\scriptsize 16 cells}};
+    \node[cellSpd] at (6.4, -2.6) {\textbf{Conds.\ 51--66}\\{\scriptsize 16 cells}};
+    \node[exclAmb] at (6.4, -4.0) {\textbf{Cond.\ 50}\\{\scriptsize no accuracy measure}};
+
+    \end{tikzpicture}
+    \end{columns}
+\end{frame}
+
+
+
+
+\begin{frame}{The model}
+    The model incorporates an effect $\beta$ of instruction $X_i$ on the \textcolor{modelparampurple}{boundary separation}.
+    
+    \[
+    \textcolor{modelparampurple}{\alpha} \sim \mbox{Normal}(\mu_\alpha+\beta X_i,\sigma_\alpha)
+    \]
+    
+    \vspace{0.5cm}   
+    \textcolor{lightgray}{We also include a nonlinear regression on the drift rate using instruction $X_i$ and stimulus configuration $X_s$ as predictors.}
+    
+    \begin{align}
+    \textcolor{lightgray}{Y = \Phi\left(\beta_1+\beta_2 |X_s|+\beta_3X_i|X_s|\right)}\nonumber\\
+    \textcolor{lightgray}{\delta_{\mbox{pred}} = \mu_\delta+\beta_0 Y+\beta_4 X_i}\nonumber\\
+    \textcolor{lightgray}{\delta \sim \mbox{Normal}\left(\delta_{\mbox{pred}},\sigma_{\delta}\right)}\nonumber
+    \end{align}
+    
+    \vspace{0.3cm}
+    \textcolor{lightgray}{We focus on the effect of instruction ($\beta_3$ and $\beta_4$) on the drift rate.}
+    
+\end{frame}
+
+
+\begin{frame}{The model}
+    The model incorporates an effect $\beta$ of \textcolor{maingold}{instruction $X_i$} on the \textcolor{modelparampurple}{boundary separation}.
+    
+    \[
+    \textcolor{modelparampurple}{\alpha} \sim \mbox{Normal}(\mu_\alpha+\beta \textcolor{maingold}{X_i},\sigma_\alpha)
+    \]
+    
+    \vspace{0.5cm}   
+    \textcolor{lightgray}{We also include a nonlinear regression on the drift rate using instruction $X_i$ and stimulus configuration $X_s$ as predictors.}
+    
+    \begin{align}
+    \textcolor{lightgray}{Y = \Phi\left(\beta_1+\beta_2 |X_s|+\beta_3X_i|X_s|\right)}\nonumber\\
+    \textcolor{lightgray}{\delta_{\mbox{pred}} = \mu_\delta+\beta_0 Y+\beta_4 X_i}\nonumber\\
+    \textcolor{lightgray}{\delta \sim \mbox{Normal}\left(\delta_{\mbox{pred}},\sigma_{\delta}\right)}\nonumber
+    \end{align}
+    
+    \vspace{0.3cm}
+    \textcolor{lightgray}{We focus on the effect of instruction ($\beta_3$ and $\beta_4$).}
+    
+\end{frame}
+
+
+
+\begin{frame}{The model}
+    The model incorporates an effect \textcolor{mainorange}{$\beta$} of \textcolor{maingold}{instruction $X_i$} on the \textcolor{modelparampurple}{boundary separation}.
+    
+    \[
+    \textcolor{modelparampurple}{\alpha} \sim \mbox{Normal}(\mu_\alpha+\textcolor{mainorange}{\beta} \textcolor{maingold}{X_i},\sigma_\alpha)
+    \]
+    
+    \vspace{0.5cm}   
+    \textcolor{lightgray}{We also include a nonlinear regression on the drift rate using instruction $X_i$ and stimulus configuration $X_s$ as predictors.}
+    
+    \begin{align}
+    \textcolor{lightgray}{Y = \Phi\left(\beta_1+\beta_2 |X_s|+\beta_3X_i|X_s|\right)}\nonumber\\
+    \textcolor{lightgray}{\delta_{\mbox{pred}} = \mu_\delta+\beta_0 Y+\beta_4 X_i}\nonumber\\
+    \textcolor{lightgray}{\delta \sim \mbox{Normal}\left(\delta_{\mbox{pred}},\sigma_{\delta}\right)}\nonumber
+    \end{align}
+    
+    \vspace{0.3cm}
+    \textcolor{lightgray}{We focus on the effect of instruction ($\beta_3$ and $\beta_4$).}
+    
+\end{frame}
+
+
+\begin{frame}{The model}
+    The model incorporates an effect $\beta$ of instruction $X_i$ on the \textcolor{modelparampurple}{boundary separation}.
+
+    \[
+    \textcolor{modelparampurple}{\alpha} \sim \mbox{Normal}(\mu_\alpha+\beta X_i,\sigma_\alpha)
+    \]
+
+    \vspace{0.5cm}
+    We also include a \textbf{nonlinear regression} on the \textcolor{modelparampurple}{drift rate} using instruction $X_i$ and stimulus configuration $X_s$ as predictors.
+
+    \begin{equation*}
+    \begin{aligned}
+    & \tikz[remember picture, baseline=(eqYdef.base)] \node[inner sep=1pt] (eqYdef) {$Y = \Phi\left(\beta_1+\beta_2 |X_s|+\beta_3X_i|X_s|\right)$}; \\[1.15em]
+    & \delta_{\mbox{pred}} = \mu_\delta+\beta_0\,
+    \tikz[remember picture, baseline=(eqYuse.base)] \node[inner sep=0pt] (eqYuse) {$Y$};
+    \,+\beta_4 X_i
+    \end{aligned}
+    \begin{tikzpicture}[remember picture, overlay]
+    \draw[darkgray, line width=0.85pt, decorate, decoration={brace, amplitude=9pt, mirror}]
+        let \p1=(eqYdef.south west), \p2=(eqYdef.south east),
+            \p3=([xshift=1pt]eqYuse.north),
+            \n1={0.5*(\x2-\x1)} in
+        ([xshift=-\n1, yshift=-2pt] \p3 |- \p1) -- ([xshift=\n1, yshift=-2pt] \p3 |- \p1);
+    \end{tikzpicture}
+    \end{equation*}
+    \begin{align}
+    \textcolor{modelparampurple}{\delta} &\sim \mbox{Normal}\left(\delta_{\mbox{pred}},\sigma_{\delta}\right)\nonumber
+    \end{align}
+
+    \vspace{0.3cm}
+    \textcolor{lightgray}{We focus on the effect of instruction ($\beta_3$ and $\beta_4$).}
+\end{frame}
+
+
+\begin{frame}{The model}
+    The model incorporates an effect $\beta$ of instruction $X_i$ on the \textcolor{modelparampurple}{boundary separation}.
+    
+    \[
+    \textcolor{modelparampurple}{\alpha} \sim \mbox{Normal}(\mu_\alpha+\beta X_i,\sigma_\alpha)
+    \]
+    
+    \vspace{0.5cm}
+    We also include a \textbf{nonlinear regression} on the \textcolor{modelparampurple}{drift rate} using \textcolor{maingold}{instruction $X_i$} and \textcolor{mainteal}{stimulus configuration $X_s$} as predictors.
+    
+    \begin{equation*}
+    \begin{aligned}
+    & \tikz[remember picture, baseline=(eqYdef.base)] \node[inner sep=1pt] (eqYdef) {$Y = \Phi\left(\beta_1+\beta_2 |\textcolor{mainteal}{X_s}|+\beta_3\textcolor{maingold}{X_i}|\textcolor{mainteal}{X_s}|\right)$}; \\[1.15em]
+    & \delta_{\mbox{pred}} = \mu_\delta+\beta_0\,
+      \tikz[remember picture, baseline=(eqYuse.base)] \node[inner sep=0pt] (eqYuse) {$Y$};
+      \,+\beta_4 \textcolor{maingold}{X_i}
+    \end{aligned}
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[darkgray, line width=0.85pt, decorate, decoration={brace, amplitude=9pt, mirror}]
+        let \p1=(eqYdef.south west), \p2=(eqYdef.south east),
+            \p3=([xshift=1pt]eqYuse.north),
+            \n1={0.5*(\x2-\x1)} in
+        ([xshift=-\n1, yshift=-2pt] \p3 |- \p1) -- ([xshift=\n1, yshift=-2pt] \p3 |- \p1);
+    \end{tikzpicture}
+    \end{equation*}
+    \begin{align}
+    \textcolor{modelparampurple}{\delta} &\sim \mbox{Normal}\left(\delta_{\mbox{pred}},\sigma_{\delta}\right)\nonumber
+    \end{align}
+    
+    \vspace{0.3cm}
+    \textcolor{lightgray}{We focus on the effect of instruction ($\beta_3$ and $\beta_4$).}
+    
+\end{frame}
+
+
+\begin{frame}{The model}
+    The model incorporates an effect $\beta$ of instruction $X_i$ on the \textcolor{modelparampurple}{boundary separation}.
+    
+    \[
+    \textcolor{modelparampurple}{\alpha} \sim \mbox{Normal}(\mu_\alpha+\beta X_i,\sigma_\alpha)
+    \]
+    
+    \vspace{0.5cm}
+    We also include a \textbf{nonlinear regression} on the \textcolor{modelparampurple}{drift rate} using \textcolor{maingold}{instruction $X_i$} and \textcolor{mainteal}{stimulus configuration $X_s$} as predictors.
+    
+    \begin{equation*}
+    \begin{aligned}
+    & \tikz[remember picture, baseline=(eqYdef.base)] \node[inner sep=1pt] (eqYdef) {$Y = \Phi\left(\textcolor{mainorange}{\beta_1}+\textcolor{mainorange}{\beta_2} |\textcolor{mainteal}{X_s}|+\textcolor{mainorange}{\beta_3}\textcolor{maingold}{X_i}|\textcolor{mainteal}{X_s}|\right)$}; \\[1.15em]
+    & \delta_{\mbox{pred}} = \mu_\delta+\textcolor{mainorange}{\beta_0}\,
+      \tikz[remember picture, baseline=(eqYuse.base)] \node[inner sep=0pt] (eqYuse) {$Y$};
+      \,+\textcolor{mainorange}{\beta_4} \textcolor{maingold}{X_i}
+    \end{aligned}
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[darkgray, line width=0.85pt, decorate, decoration={brace, amplitude=9pt, mirror}]
+        let \p1=(eqYdef.south west), \p2=(eqYdef.south east),
+            \p3=([xshift=1pt]eqYuse.north),
+            \n1={0.5*(\x2-\x1)} in
+        ([xshift=-\n1, yshift=-2pt] \p3 |- \p1) -- ([xshift=\n1, yshift=-2pt] \p3 |- \p1);
+    \end{tikzpicture}
+    \end{equation*}
+    \begin{align}
+    \textcolor{modelparampurple}{\delta} &\sim \mbox{Normal}\left(\delta_{\mbox{pred}},\sigma_{\delta}\right)\nonumber
+    \end{align}
+    
+    \vspace{0.3cm}
+    \textcolor{lightgray}{We focus on the effect of instruction ($\beta_3$ and $\beta_4$).}    
+\end{frame}
+
+
+
+\begin{frame}{The model}
+    The model incorporates an effect $\beta$ of instruction $X_i$ on the \textcolor{modelparampurple}{boundary separation}.
+    
+    \[
+    \textcolor{modelparampurple}{\alpha} \sim \mbox{Normal}(\mu_\alpha+\beta X_i,\sigma_\alpha)
+    \]
+    
+    \vspace{0.5cm}
+    We also include a \textbf{nonlinear regression} on the \textcolor{modelparampurple}{drift rate} using \textcolor{maingold}{instruction $X_i$} and stimulus configuration $X_s$ as predictors.
+    
+    \begin{equation*}
+    \begin{aligned}
+    & \tikz[remember picture, baseline=(eqYdef.base)] \node[inner sep=1pt] (eqYdef) {$Y = \Phi\left(\beta_1+\beta_2 |X_s|+\textcolor{mainorange}{\beta_3}\textcolor{maingold}{X_i}|\textcolor{mainteal}{X_s}|\right)$}; \\[1.15em]
+    & \delta_{\mbox{pred}} = \mu_\delta+\beta_0\,
+      \tikz[remember picture, baseline=(eqYuse.base)] \node[inner sep=0pt] (eqYuse) {$Y$};
+      \,+\textcolor{mainorange}{\beta_4} \textcolor{maingold}{X_i}
+    \end{aligned}
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[darkgray, line width=0.85pt, decorate, decoration={brace, amplitude=9pt, mirror}]
+        let \p1=(eqYdef.south west), \p2=(eqYdef.south east),
+            \p3=([xshift=1pt]eqYuse.north),
+            \n1={0.5*(\x2-\x1)} in
+        ([xshift=-\n1, yshift=-2pt] \p3 |- \p1) -- ([xshift=\n1, yshift=-2pt] \p3 |- \p1);
+    \end{tikzpicture}
+    \end{equation*}
+    \begin{align}
+    \textcolor{modelparampurple}{\delta} &\sim \mbox{Normal}\left(\delta_{\mbox{pred}},\sigma_{\delta}\right)\nonumber
+    \end{align}
+    
+    \vspace{0.3cm}
+    We focus on the effect of instruction ($\textcolor{mainorange}{\beta_3}$ and $\textcolor{mainorange}{\beta_4}$) on the drift rate.
+\end{frame}
+
+
+\begin{frame}[plain]
+\centering
+\hspace*{-1cm}\includegraphics[width=1\textwidth]{defense/figures/paper_brightnessExample_betas.pdf}
+\end{frame}
+
+
+\begin{frame}{The model}
+    The model incorporates an effect $\beta$ of instruction $x_i$ on the $\alpha$.
+    
+    \[
+    \alpha \sim \mbox{Normal}(\mu_\alpha+\beta X_i,\sigma_\alpha)
+    \]
+    
+    \vspace{0.5cm}
+    We also include a nonlinear regression on the drift rate $\delta$ using instruction $x_i$ and stimulus configuration $x_s$ as predictors.
+    
+    \begin{align}
+    Y &= \Phi\left(\beta_1+\beta_2 |X_s|+\beta_3X_i|X_s|\right)\nonumber\\
+    \textcolor{mainorange}{\delta_{\mbox{pred}}} &= \mu_\delta+\beta_0 Y+\beta_4 X_i\nonumber\\
+    \textcolor{mainbrown}{\delta} &\sim \mbox{Normal}\left(\textcolor{mainorange}{\delta_{\mbox{pred}}},\sigma_{\delta}\right)\nonumber
+    \end{align}
+    
+    \vspace{0.3cm}
+    \textbf{Let us now inspect the \textcolor{mainorange}{predictions of the model} for the \textcolor{mainbrown}{drift rate}.}
+    
+\end{frame}
+
+\begin{frame}[plain]
+\centering
+\hspace*{-1cm}\includegraphics[width=1\textwidth]{defense/figures/paper_brightnessExample_driftPreds.pdf}
+\end{frame}
+
+
+% ============================================================================
+% End of Chapter 2
+% ============================================================================
+\begin{frame}[c]
+    \centering
+    \textcolor{csunred!45}{\rule{4.5cm}{0.55pt}}\\[0.8cm]
+    {\huge End of}\\[0.5cm]
+    {\Huge\textit{Chapter 2}}\\[0.8cm]
+    \textcolor{csunred!45}{\rule{4.5cm}{0.55pt}}
+\end{frame}
+
+
+% ============================================================================
+% Chapter 3: Robust Bayesian EZ-DDM Section
+% ============================================================================
+\begin{frame}[c]
+    \centering
+    \textcolor{csunred!45}{\rule{8.5cm}{0.55pt}}\\[0.8cm]    
+    {\Huge\bfseries \textcolor{csunred!85}{Robust Bayesian hypothesis testing with the hierarchical EZ-DDM}}\\
+    \vspace{1cm}
+    {\huge \textit{Chapter 3}}\\
+    \textcolor{csunred!45}{\rule{4.5cm}{0.55pt}}\\[0.8cm]
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=south east, font=\footnotesize, align=right, inner sep=0]
+            at ($(current page.south east)+(-0.5cm,0.4cm)$)
+            {(Accepted for publication in Behavior Research Methods last week!)};
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{}
+    \vspace{-0.5cm}
+    \begin{tcolorbox}[
+        width=\linewidth,
+        colback=white,
+        colframe=csunred!75,
+        boxrule=0.9pt,
+        arc=2pt,
+        left=8pt,
+        right=8pt,
+        top=6pt,
+        bottom=6pt,
+        title={\textbf{Definition}},
+        fonttitle=\small,
+        coltitle=white,
+        colbacktitle=csunred,
+        titlerule=0pt,
+    ]
+    \textcolor{csunred}{\textbf{Robustness}} refers to the capacity of a method to preserve its intended function in the presence of perturbations that threaten its integrity.
+    \end{tcolorbox}
+    \vspace{0.35cm}
+    \pause
+    \begin{itemize}        
+        \item We use the \textcolor{csunred}{\textbf{sample mean} $\bar{x}$} to summarize the \textcolor{csunred}{\textit{central tendency}} of a set of observations $x_1, x_2, \ldots, x_n$.        
+        \[\bar{x} = \frac{\displaystyle\sum_{i=1}^{n} x_i}{n} = \frac{x_1 + x_2 + \ldots + x_n}{n}\]
+        \item<2-> The sample mean is \textbf{not robust}. It is sensitive to extreme values (outliers).        
+    \end{itemize}    
+\end{frame}
+
+
+\begin{frame}{}
+    \vspace{-0.5cm}
+    \begin{tcolorbox}[
+        width=\linewidth,
+        colback=white,
+        colframe=csunred!75,
+        boxrule=0.9pt,
+        arc=2pt,
+        left=8pt,
+        right=8pt,
+        top=6pt,
+        bottom=6pt,
+        title={\textbf{Definition}},
+        fonttitle=\small,
+        coltitle=white,
+        colbacktitle=csunred,
+        titlerule=0pt,
+    ]
+    \textcolor{csunred}{\textbf{Robustness}} refers to the capacity of a method to preserve its intended function in the presence of perturbations that threaten its integrity.
+    \end{tcolorbox}
+    \vspace{0.35cm}    
+    \begin{itemize}        
+        \item Same thing happens with the \textcolor{csunred}{\textbf{sample variance} $s^2$}.
+        \[s^2 = \frac{\displaystyle\sum_{i=1}^{n} (x_i - \bar{x})^2}{n-1}\]
+        \item Every value of $x_i$ is weighted equally. The variance is also \textbf{not robust} to outliers.
+    \end{itemize}    
+\end{frame}
+
+
+
+\begin{frame}{...Back to the EZ-DDM}    
+The EZ-DDM relies on the \textcolor{csunred}{\textbf{mean and variance of the RT distribution}}.
+\vspace{0.5cm}
+    \begin{columns}[T]
+    \column{0.48\textwidth}    
+    \[
+    \dot{T} \sim \text{Binomial}\left(\tilde{R},N\right)
+    \]    
+
+    \[
+    \textcolor{csunred}{\dot{M}} \sim \text{Normal}\left(\tilde{M},\frac{\tilde{V}}{N}\right)
+    \]
+
+    \[
+    \textcolor{csunred}{\dot{V}} \sim \text{Normal}\left(\tilde{V}, \frac{2{\tilde{V}}^{2}}{N-1}\right)
+    \]
+    \column{0.48\textwidth}    
+    \[
+    \tilde{R} = \frac{1}{q + 1}
+    \]
+
+    \[
+    \tilde{M} = \tau + \left(\frac{\alpha}{2 \nu}\right)
+            \left(\frac{{q} - 1}{{q} + 1}\right)
+    \]
+
+    \[
+    \tilde{V} = \left(\frac{\alpha}{2\nu^3}\right)
+            \left\{\frac{1-2\alpha\nu q - q^2}{\left(q + 1\right)^2}\right\}
+    \]
+    \end{columns}
+    \vspace{1.2cm} 
+    \centering
+    \textbf{The EZ-DDM may not be robust to outliers.}   
+\end{frame}
+
+
+\begin{frame}{Robust EZ-DDM}
+    \vspace{-0.5cm}
+    We developed a \textcolor{csunred}{\textbf{robust implementation}} of the EZ-DDM.\\
+    \vspace{0.45cm}
+    \centering
+    \begin{tikzpicture}[
+      oldbox/.style={draw=gray!55, rounded corners=4pt, fill=gray!12,
+        minimum width=3.5cm, minimum height=1.6cm, align=center},
+      newbox/.style={draw=csunred!55, rounded corners=4pt, fill=csunlightred!50,
+        minimum width=4cm, minimum height=1.6cm, align=center},
+      arr/.style={-{Stealth[length=2.5mm]}, line width=0.9pt, draw=gray!65}
+    ]
+    \node[oldbox] (mean) {
+      {\large\bfseries Mean}\\[4pt]
+      {\large $\dot{M}=\bar{x}$}
+    };
+    \node[newbox, right=2.6cm of mean] (med) {
+      {\Large\bfseries $\dot{M}=\mathrm{Median}$}\\[4pt]
+      {\scriptsize Value at the 50th percentile}
+    };
+    \draw[arr] (mean.east) -- (med.west);
+
+    \node[oldbox, below=1.7cm of mean] (var) {
+      {\large\bfseries Variance}\\[4pt]
+      {\large $\dot{V}=s^2$}
+    };
+    \node[newbox, right=2.6cm of var] (iqr) {
+      {\Large\bfseries $\dot{V}=\dfrac{Q_3-Q_1}{1.349}$}\\[4pt]
+      {\scriptsize Scaled interquartile range}
+    };
+    \draw[arr] (var.east) -- (iqr.west);
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Testing the robust EZ-DDM}
+    We evaluated the performance of the robust EZ-DDM in simulation studies.
+    \pause
+    \vspace{0.2cm}
+    \begin{enumerate}
+        \item We generated true \textcolor{modelparampurple}{\textbf{population-level parameters} $\mu_\nu, \mu_\alpha$, and $\mu_\tau$}.
+        \begin{align*}
+            \textcolor{modelparampurple}{\mu_\nu} &\sim \mathcal{U}\!\left(-3, 3\right) \notag\\
+            \textcolor{modelparampurple}{\mu_\alpha} &\sim \mathcal{U}\!\left(2, 4\right) \notag\\
+            \textcolor{modelparampurple}{\mu_\tau} &\sim \mathcal{U}\!\left(0.2, 0.4\right) \notag
+        \end{align*}    
+        \pause
+        \item We generated \textcolor{mainteal}{\textbf{individual-level parameters} $\alpha_p$ and $\tau_p$}.
+        \begin{align*}
+            \textcolor{mainteal}{\alpha_p} &\sim \mathcal{N}\!\left(\textcolor{modelparampurple}{\mu_\alpha},\sigma_\alpha\right) \notag\\
+            \textcolor{mainteal}{\tau_p} &\sim \mathcal{N}\!\left(\textcolor{modelparampurple}{\mu_\tau},\sigma_\tau\right) \notag
+        \end{align*}
+    \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Testing the robust EZ-DDM}    
+    \begin{enumerate}
+        \setcounter{enumi}{2}%
+        \item We emulated a \textcolor{maingold}{\textbf{within-subject t-test design}} on \textcolor{mainteal}{\textbf{$\nu_{p,+}$}}.
+        \begin{align*}
+            \textcolor{mainteal}{\nu}_{\textcolor{mainteal}{p},\textcolor{maingold}{k}} &\sim \mathcal{N}\!\left(\textcolor{modelparampurple}{\mu_\nu} + \beta \textcolor{maingold}{X_k},\sigma_\nu\right) \notag
+        \end{align*} 
+        \pause       
+        \item We generated trial-level data from a Wiener diffusion process.
+        \item[]
+        \pause
+        \item For each dataset, we generated a \textcolor{mainorange}{\textbf{contaminated counterpart}}.
+        \begin{itemize}
+            \item First 5\% trials for each participant were \textbf{contaminated}.
+            \item We added either \textcolor{mainorange}{\underline{RT noise}} or \textcolor{mainorange}{\underline{decision noise}}.
+        \end{itemize}
+        \item[]
+        \pause
+        \item We fit the \textbf{Standard EZ-DDM} and \textbf{Robust EZ-DDM} to the clean and contaminated datasets.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Testing the robust EZ-DDM}    
+    \begin{enumerate}
+        \setcounter{enumi}{2}%
+        \item We emulated a \textcolor{csunred}{\textbf{within-subject t-test design}} on $\nu_{p,+}$.
+        \begin{align*}
+            \nu_{p,k} &\sim \mathcal{N}\!\left(\mu_\nu + \textcolor{csunred}{\beta} X_k,\sigma_\nu\right) \notag
+        \end{align*}               
+
+        \item We generated trial-level data from a Wiener diffusion process.
+        \item[]        
+        \item For each dataset, we generated a \textbf{contaminated counterpart}.
+        \begin{itemize}
+            \item First 5\% trials for each participant were \textbf{contaminated.}
+            \item We added either \underline{RT noise} or \underline{decision noise}.
+        \end{itemize}
+        \item[]        
+        \item We fit the \textbf{Standard EZ-DDM} and \textbf{Robust EZ-DDM} to the clean and contaminated datasets.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Results}
+    \begin{columns}[T,onlytextwidth]
+        \column{0.5\textwidth}        
+        \begin{figure}
+            \centering
+            \includegraphics[width=\linewidth]{defense/figures/AUC_by_beta_wideRange.pdf}
+        \end{figure}
+        \column{0.48\textwidth}
+        \vspace{0.5cm}
+        \raggedright\small        
+        \begin{itemize}
+          \item<2-> \underline{Under clean data}
+          \[
+          \textcolor{nicepink}{\textbf{Robust x Clean}} \equiv  \textcolor{maingreen}{\textbf{EZ x Clean}}
+          \]          
+          \item<3-> \underline{Under contaminated data}
+          \item<3->[] The Robust EZ-DDM preserves its diagnostic accuracy.
+          \[
+          \textcolor{nicepink}{\textbf{Robust x Clean}} \equiv  \textcolor{black}{\textbf{Robust x Contaminated}}
+          \]
+          \item<4-> The Standard EZ-DDM loses diagnostic accuracy.
+          \[
+          \textcolor{mainorange}{\textbf{EZ x Contaminated}} <  \textcolor{maingreen}{\textbf{EZ x Clean}}
+          \]
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Further inspections}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.7\linewidth]{defense/figures/AUC_2x2_by_beta_T40.pdf}
+    \end{figure}
+\end{frame}
+
+
+% ============================================================================
+% End of Chapter 3
+% ============================================================================
+\begin{frame}[c]
+    \centering
+    \textcolor{csunred!45}{\rule{4.5cm}{0.55pt}}\\[0.8cm]
+    {\huge End of}\\[0.5cm]
+    {\Huge\textit{Chapter 3}}\\[0.8cm]
+    \textcolor{csunred!45}{\rule{4.5cm}{0.55pt}}
+\end{frame}
+
+
+
+
+\begin{frame}{Implementing Cognitive Models in a Bayesian Framework}
+    \centering
+    \vspace{0.2cm}
+    \begin{tikzpicture}[remember picture,
+        node distance = 1.2cm and 1.5cm,
+        box/.style = {rectangle, rounded corners, draw, thick, minimum width=2.2cm, minimum height=0.9cm, align=center, font=\small},
+        prior/.style = {box, fill=mediumblue!30, text=mediumblue},
+        likelihood/.style = {box, fill=maingreen!30, text=maingreen},
+        model/.style = {box, fill=white, text=black},
+        data/.style = {box, fill=mainorange!30, text=mainorange},
+        arrow/.style = {->, >=stealth, thick},
+        biarrow/.style = {<->, >=stealth, thick}
+    ]
+    
+    % Likelihood (center)
+    \node[likelihood] (likelihood) at (0,0) {\textbf{Likelihood}\\$P(\text{Data} \mid \theta)$};
+    
+    % Cognitive Model (to the left, same height)
+    \node[model, left=of likelihood] (cogmodel) {\textbf{Cognitive Model}\\$\theta = \{\theta_1, \theta_2, \ldots\}$};
+    
+    % Data (bottom)
+    \node[data, below=of likelihood] (data) {\textbf{Observed Data}\\$y_1, y_2, \ldots, y_n$};
+    
+    % Hierarchical structure (top)
+    \node[box, fill=csunred!20, text=csunred, above=2.2cm of likelihood, minimum width=4.5cm] (hierarchical) {\textbf{Hierarchical Structure}\\Population $\leftrightarrow$ Individual $\leftrightarrow$ Data};
+    
+    % Posterior (output) - moved closer and made smaller
+    \node[box, fill=mainviolet!30, text=mainviolet, right=2.8cm of likelihood, minimum width=2cm] (posterior) {\textbf{Posterior}\\$P(\theta \mid \text{Data})$};
+    
+    % Prior distributions (above Posterior)
+    \node[prior, above=of posterior] (prior) {\textbf{Priors}\\$P(\theta)$};
+    
+    % Arrows
+    \draw[arrow, maingreen] (cogmodel) -- (likelihood) node[midway, above, font=\tiny] {provides};
+    \draw[arrow, mainorange] (data) -- (likelihood) node[midway, right, font=\tiny] {inform};
+    \draw[arrow, csunred] (hierarchical) -- (likelihood) node[midway, right, font=\tiny] (structurelabel) {structure};
+    \draw[arrow, mainviolet] (likelihood) -- (posterior) node[midway, above, font=\tiny] (inferencelabel) {inference};
+    \draw[arrow, mediumblue] (prior) -- (inferencelabel) node[midway, right, font=\tiny] {constrain};
+    
+    % Bayesian framework box (outer) - includes likelihood, prior, and data
+    %\node[box, draw=csunred, very thick, dashed, fit=(prior) (likelihood) (data), inner sep=0.6cm, label={[csunred, font=\normalsize, above=0.15cm]\textbf{Bayesian Framework}}] {};
+    
+    \end{tikzpicture}
+    % Floating equation: overlay after main picture so (structurelabel) exists; same vertical center as "structure"
+    %\begin{tikzpicture}[remember picture, overlay]
+    %    \node[anchor=west, inner sep=0, outer sep=0, fill=none, draw=none, text=black]
+    %        at ($(structurelabel -| current page.west)+(1.15cm,0)$)
+    %        {\textcolor{black}{\small$\displaystyle P(\theta \mid \text{Data}) \propto P(\text{Data} \mid \theta) \times P(\theta)$}};
+    %\end{tikzpicture}
+\end{frame}
+
+
+
+\begin{frame}{Implementing Cognitive Models in a Bayesian Framework}
+    \centering
+    \vspace{0.2cm}
+    \begin{tikzpicture}[
+        node distance = 1.2cm and 1.5cm,
+        box/.style = {rectangle, rounded corners, draw, thick, minimum width=2.2cm, minimum height=0.9cm, align=center, font=\small},
+        prior/.style = {box, fill=mediumblue!30, text=mediumblue},
+        likelihood/.style = {box, fill=maingreen!30, text=maingreen},
+        model/.style = {box, fill=white, text=black},
+        data/.style = {box, fill=mainorange!30, text=mainorange},
+        metareg/.style = {box, fill=softbrown!55, draw=mediumbrown!90, text=mainbrown, minimum width=3.45cm, minimum height=1.05cm},
+        arrow/.style = {->, >=stealth, thick},
+        biarrow/.style = {<->, >=stealth, thick}
+    ]
+    
+    % Likelihood (center)
+    \node[likelihood] (likelihood) at (0,0) {\textbf{Likelihood}\\$P(\text{Data} \mid \theta)$};
+    
+    % Cognitive Model (to the left, same height)
+    \node[model, left=of likelihood] (cogmodel) {\textbf{Cognitive Model}\\$\theta = \{\theta_1, \theta_2, \ldots\}$};
+    
+    % Data (bottom)
+    \node[data, below=of likelihood] (data) {\textbf{Observed Data}\\$y_1, y_2, \ldots, y_n$};
+    
+    % Hierarchical structure (top)
+    \node[box, fill=csunred!20, text=csunred, above=2.2cm of likelihood, minimum width=4.5cm] (hierarchical) {\textbf{Hierarchical Structure}\\Population $\leftrightarrow$ Individual $\leftrightarrow$ Data};
+    
+    % Metaregression structure: down-left of Hierarchical (second showing of this slide only)
+    \node[metareg, anchor=north east] (metareg) at ($(hierarchical.south west)+(-0.35cm,-0.5cm)$) {\textbf{Metaregression structure}\\[2pt]$\theta = \beta_0 + \mathbf{x}^{\top}\boldsymbol{\beta}$};
+    
+    % Posterior (output) - moved closer and made smaller
+    \node[box, fill=mainviolet!30, text=mainviolet, right=2.8cm of likelihood, minimum width=2cm] (posterior) {\textbf{Posterior}\\$P(\theta \mid \text{Data})$};
+    
+    % Prior distributions (above Posterior)
+    \node[prior, above=of posterior] (prior) {\textbf{Priors}\\$P(\theta)$};
+    
+    % Arrows
+    \draw[arrow, maingreen] (cogmodel) -- (likelihood) node[midway, above, font=\tiny] {provides};
+    \draw[arrow, mainorange] (data) -- (likelihood) node[midway, right, font=\tiny] {inform};
+    \draw[biarrow, mediumbrown!95!black, line width=1.1pt] (metareg.north east) -- (hierarchical.south west);
+    \draw[arrow, csunred] (hierarchical) -- (likelihood) node[midway, right, font=\tiny] {structure};
+    \draw[arrow, mainviolet] (likelihood) -- (posterior) node[midway, above, font=\tiny] (inferencelabel) {inference};
+    \draw[arrow, mediumblue] (prior) -- (inferencelabel) node[midway, right, font=\tiny] {constrain};
+    
+    % Bayesian framework box (outer) - includes likelihood, prior, and data
+    %\node[box, draw=csunred, very thick, dashed, fit=(prior) (likelihood) (data), inner sep=0.6cm, label={[csunred, font=\normalsize, above=0.15cm]\textbf{Bayesian Framework}}] {};
+    
+    \end{tikzpicture}
+\end{frame}
+
+% Slide 1 - Title
+\begin{frame}
+    \begin{tikzpicture}[remember picture,overlay]
+        \fill[csunred] (current page.south west) rectangle (current page.north east);
+        \node[text=white,font=\Huge\bfseries,text width=0.85\paperwidth,align=center] at (current page.center) {
+            \huge The Circular Drift Diffusion Model\\
+            \vspace{0.2cm}
+            \Large (Chapters 4 and 5)\\                  
+        };
+    \end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}{The Circular Drift Diffusion Model}
+    \begin{tikzpicture}[remember picture,overlay]
+        % Place image on the left side, larger so it can extend behind text
+        \node[anchor=west, xshift=0.5cm] at (current page.west) {
+            \includegraphics[width=0.5\paperwidth,keepaspectratio, trim=10 10 10 10pt,clip]{defense/figures/CDDM_parameters.pdf}
+        };
+    \end{tikzpicture}
+    
+    \vspace{0.3cm}
+    \hspace*{-1.5cm}
+    \begin{columns}[T]
+\column{0.44\textwidth}
+    % Reserve space for image on left
+    
+    \column{0.4\textwidth}
+    \vspace{-1.5cm}
+    %\textbf{Evidence accumulation process:}\\
+    A \textbf{two-dimensional random walk} from the origin of a circle to its circumference.\\
+    \vspace{0.5cm}
+    \begin{itemize}
+        \item Nondecision time ($\tau$): Visual encoding and motor control.
+        \item Boundary radius ($\eta$): Criterion to be reached to make a decision.
+        \item Drift vector ($\mathbf{\mu} = \{\mu_x,\mu_y\}$): Mean step size on X and Y dimensions.
+    \end{itemize}
+    
+    \end{columns}
+    \end{frame}
+
+\begin{frame}[t]
+    \vspace{0.5cm}    
+    {\Large\bfseries\textcolor{csunred!85}{Bayesian Graphical Modeling with the Circular Drift Diffusion Model}}\\    
+    {\large \textbf{\textcolor{black}{Chapter 4}}}\\
+    \vspace{-0.2cm}
+    \textcolor{csunred!45}{\rule{0.5\paperwidth}{0.55pt}}\\
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item We developed a custom \textbf{JAGS module} implementing the CDDM likelihood 
+        \begin{itemize}
+        \item \texttt{dcddm}($\theta, \delta, \eta, \tau$).
+        \item Enables \textbf{fully Bayesian} estimation and hierarchical extensions.
+        \end{itemize}
+        \item[]
+        \item Validated with \textbf{parameter recovery} simulations.
+        \item[]
+        \item \textbf{Applied example} using continuous \textit{orientation judgments} (Kvam et al., 2019) to test hypotheses about experimental effects.
+    \end{itemize}
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=south east, font=\footnotesize, align=right, inner sep=0]
+            at ($(current page.south east)+(-0.5cm,0.4cm)$)
+            {(Published in Computational Brain \& Behavior in 2024 in collaboration with Dr. Manuel Villarreal)};
+    \end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}[t]
+    \vspace{0.5cm}    
+    {\Large\bfseries\textcolor{csunred!85}{A comparison across different simulation methods for the circular drift-diffusion model}}\\    
+    {\large \textbf{\textcolor{black}{Chapter 5}}}\\
+    \vspace{-0.2cm}
+    \textcolor{csunred!45}{\rule{0.5\paperwidth}{0.55pt}}\\
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item We developed five \textbf{simulation algorithms} for generating CDDM choice--RT data:
+        \begin{itemize}
+        \item Random-walk emulation
+        \item Rejection sampling 
+        \item Metropolis sampling
+        \item Probability inverse transform
+        \item Sequential conditional sampling
+        \end{itemize}        
+        \item[]
+        \item We present an \textbf{evaluation framework} comparing \textbf{statistical accuracy} (KS, SSE, etc.) and \textbf{computational efficiency} (runtime).        
+    \end{itemize}
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=south east, font=\footnotesize, align=right, inner sep=0]
+            at ($(current page.south east)+(-0.5cm,0.4cm)$)
+            {(In progress)};
+    \end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}[c]
+    \centering
+    \textcolor{csunred!45}{\rule{4.5cm}{0.55pt}}\\[0.8cm]
+    {\huge Let's close up with some}\\[0.5cm]
+    {\Huge\textbf{concluding remarks}}\\[0.8cm]
+    \textcolor{csunred!45}{\rule{4.5cm}{0.55pt}}
+\end{frame}
+
+
+\begin{frame}{Concluding remarks}
+    \begin{itemize}    
+        \item Cognitive model parameters carry \textbf{theoretical meaning} allowing for \textbf{interpretability}.        
+        \item Bayesian hierarchical structures naturally capture \textbf{variability across different levels of analysis}.
+        \vspace{0.5cm}
+        \pause
+        \begin{itemize}
+        \item[] This framework grants:
+        \item[]
+        \item \textbf{Measurement precision:} Incorporates covariates and regression structures to explain variability in cognitive processes
+        \item[]
+        \item \textbf{Generalizability:} Framework applies across diverse data types and research domains (perception, memory, decision-making, clinical assessment)    
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}
+    \begin{tikzpicture}[remember picture,overlay]
+        \fill[csunred] (current page.south west) rectangle (current page.north east);
+        \node[text=white,font=\Huge\bfseries,text width=0.85\paperwidth,align=center] at (current page.center) {
+            \Huge Thank you!\\
+            \vspace{2cm}        
+            \large Adriana Felisa Chávez De la Peña\\                    
+        };
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}[plain]
+    \begin{tikzpicture}[remember picture,overlay]
+        \node at (current page.center) {
+            \includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{defense/figures/collage.pdf}
+        };
+    \end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}
+    \begin{tikzpicture}[remember picture,overlay]
+        \fill[dirtywaterdark] (current page.south west) rectangle (current page.north east);
+        \node[text=white,font=\Huge\bfseries,text width=0.85\paperwidth,align=center] at (current page.center) {
+            \Huge Extra slides\\
+            \vspace{2cm}        
+            \large Just in case...            
+        };
+    \end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}[plain]
+    \centering
+    \hspace*{-1cm}\includegraphics[width=1\textwidth]{defense/figures/slides_BrightnessExample_predictions.pdf}
+\end{frame}
+
+\begin{frame}{Further inspections}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.9\linewidth]{defense/figures/AUC_by_drift_mean_T40.pdf}
+    \end{figure}
+\end{frame}
+
+
+\begin{frame}{Further inspections}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.9\linewidth]{defense/figures/Bias_drift_and_betaweight_by_drift_bins_T40.pdf}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Testing our implementation: Parameter recovery study}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.5\linewidth]{defense/figures/appendix_CartesianSimulations.pdf}
+    \end{figure}
+\end{frame}
+
+
+\begin{frame}{An orientation judgment task (Data by Kvam et al., 2019)}    
+    \begin{center}
+        \vspace{-0.5cm}
+        \includegraphics[width=0.75\textwidth,keepaspectratio]{defense/figures/Kvam_task.png}
+    \end{center}
+    \vspace{-0.2cm}
+    \begin{itemize}
+        \item Two instruction conditions: \textbf{Accuracy} and \textbf{Speed}.
+        \item Two cue conditions: \textbf{Cue} and \textbf{No cue}.
+        \item On cue conditions, cue could vary from true orientation by \textbf{15}, \textbf{30}, or \textbf{45} degrees.
+    \end{itemize}    
+\end{frame}
+
+\begin{frame}{Application on real data (Data by Kvam et al., 2019)}
+\textbf{Q1:} Are participants more cautious when instructed to prioritize accuracy?
+
+\vspace{0.5cm}
+\centering
+\includegraphics[width=1\textwidth,keepaspectratio]{defense/figures/results_test1.png}
+\end{frame}
+
+\begin{frame}{Application on real data (Data by Kvam et al., 2019)}
+\textbf{Q2:} Does the speed of information processing change with the task difficulty?
+
+\centering
+\includegraphics[width=1\textwidth,keepaspectratio]{defense/figures/results_test2.png}
+\end{frame}
+
+
+\begin{frame}{Future directions}
+    \begin{enumerate}
+        \setcounter{enumi}{2}%
+        \item Develop a categorical extension of the CDDM.
+        \begin{figure}
+            \centering
+            \includegraphics[width=0.35\textwidth]{defense/figures/Discrete_CDDM.pdf}
+        \end{figure}
+        \item[]
+        \item Work on a hierarchical extension of this new model.
+    \end{enumerate}
+\end{frame}
+
+
+\end{document}
